@@ -121,17 +121,17 @@ function Stat({ label, value, tone }) { return <div className={"stat " + (tone |
 function Report({ r }) {
   const nm = r.names || {};
   const rep = r.report, clean = rep.loop.verdict === "CLEAN", m = rep.evals.mutation || {};
-  const mut = m.mutants != null ? `${m.killed} of ${m.mutants} deliberate breaks caught (${Math.round(m.kill_rate * 100)}%)` : (m.status || "not run");
+  const mut = m.mutants ? `${m.killed} of ${m.mutants} deliberate breaks caught (${Math.round(m.kill_rate * 100)}%)` : (m.status || "none run here (Python tests only; JS/Go results are in the card below)");
   const rg = (rep.reference_gates || {}).findings || [];
   return (
     <div className="stack">
       <div className="card verdict">
-        <div className={"stamp " + (clean ? "ok" : "bad")}><Icon d={clean ? I.check : I.alert} size={22} />{clean ? "Clean" : "Not clean"}</div>
+        <div className={"stamp " + (clean ? "ok" : "bad")}><Icon d={clean ? I.check : I.alert} size={22} />{clean ? "Clean" : (!rep.bug_count && !rg.length ? "No issues found by the checks that ran" : "Not clean")}</div>
         <p className="muted">{r.mode === "fix" ? "Checked after trying fixes on a copy." : "Checked. Nothing was changed."} Commit <code>{String(r.sha || "").slice(0, 10)}</code>. Report signature {r.verify && r.verify.valid ? "valid" : <b>INVALID</b>}.</p>
         <div className="stats">
           <Stat label="Issues found" value={rep.bug_count} tone={rep.bug_count ? "warn" : ""} />
           <Stat label="Baseline checks" value={rep.evals.baseline.status} tone={rep.evals.baseline.status === "PASS" ? "good" : "warn"} />
-          <Stat label="Deliberate breaks caught" value={m.mutants != null ? `${m.killed}/${m.mutants}` : "not run"} />
+          <Stat label="Deliberate breaks caught" value={m.mutants ? `${m.killed}/${m.mutants}` : "n/a"} />
         </div>
         <p className="note">Mutation check: {mut}. These numbers come from ProofLoop's own sets and are not an independent benchmark.</p>
       </div>
@@ -139,7 +139,7 @@ function Report({ r }) {
         <li key={i}><Badge tone="warn">open</Badge><code>{c.file}:{c.line}</code><span>{nm[c.rule] || c.rule} <span className="muted">({c.rule})</span></span></li>))}</ul></div>)}
       {r.loop.length > 0 && (<div className="card"><h2>Fix loop</h2><ul className="rows">{r.loop.map((i, k) => (
         <li key={k}><Badge tone={i.status === "FIXED" ? "good" : "bad"}>{i.status}</Badge><span>{nm[i.rule] || nm[i.id] || i.id}</span><span className="muted">rounds {i.rounds}, reverts {i.reverts}</span></li>))}</ul></div>)}
-      {rg.length > 0 && (<div className="card"><h2>Reference gates</h2><ul className="rows">{rg.slice(0, 20).map((f, i) => (<li key={i}><Badge tone="warn">{f.rule || f.id}</Badge><code>{f.file}:{f.line}</code><span className="muted">{f.title}</span></li>))}</ul></div>)}
+      {rg.length > 0 && (<div className="card"><h2>Reference gates</h2><ul className="rows">{rg.slice(0, 20).map((f, i) => (<li key={i}><Badge tone="warn">{f.rule || f.id}</Badge><code>{f.file}:{f.line}</code><span className="muted">{nm[f.rule || f.id] || f.title}</span></li>))}</ul></div>)}
       {r.no_safe_fix && r.no_safe_fix.length > 0 && <p className="note">No safe automatic fix (needs a person): {r.no_safe_fix.join(", ")}</p>}
       {r.preview_diff && (<details className="card"><summary>See the proposed changes (secrets masked)</summary><pre>{r.preview_diff}</pre></details>)}
       <details className="card"><summary>What was not checked</summary><ul>{rep.not_checked.map((n, i) => <li key={i}>{n}</li>)}</ul></details>

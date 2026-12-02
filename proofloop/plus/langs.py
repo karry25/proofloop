@@ -131,7 +131,7 @@ def _go_run(work, timeout):
     os.makedirs(os.path.join(work, ".pl_bin"), exist_ok=True)
     for i, pk in enumerate(pkgs):
         out = os.path.join(work, ".pl_bin", "t%d.bin" % i)
-        c = subprocess.run(["/usr/local/go/bin/go", "test", "-c", "-vet=off", "-o", out, "./" + pk if pk != "." else "."], cwd=work, env=env, capture_output=True, text=True, timeout=max(20, timeout))
+        c = subprocess.run(["/usr/local/go/bin/go", "test", "-c", "-vet=off", "-o", out, "./" + pk if pk != "." else "."], cwd=work, env=env, capture_output=True, text=True, timeout=max(90, timeout))
         if c.returncode != 0 or not os.path.exists(out): failed += 1; tail = (c.stderr or "")[-300:]; continue
         compiled += 1
         d = "/work/" + pk if pk != "." else "/work"
