@@ -73,20 +73,20 @@ function Drop({ onFresh, busy }) {
   return (
     <div className="card drop">
       <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === "zip"} className={tab === "zip" ? "tab on" : "tab"} onClick={() => setTab("zip")}>Drop a zip</button>
-        <button role="tab" aria-selected={tab === "code"} className={tab === "code" ? "tab on" : "tab"} onClick={() => setTab("code")}>Paste code</button>
+        <button role="tab" aria-selected={tab === "zip"} className={tab === "zip" ? "tab on" : "tab"} onClick={() => setTab("zip")}>Drop a zip file</button>
+        <button role="tab" aria-selected={tab === "code"} className={tab === "code" ? "tab on" : "tab"} onClick={() => setTab("code")}>Paste code instead</button>
       </div>
       {tab === "zip" ? (
         <label className={"zone" + (over ? " over" : "")} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); takeFile(e.dataTransfer.files[0]); }}>
           <Icon d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" size={28} />
-          <b>{work ? "Unpacking safely and checking..." : "Drop your project zip here"}</b>
+          <b>{work ? "Unpacking safely and checking..." : "Drop your project .zip here"}</b>
           <span className="muted">or click to choose a file. Up to 20 MB. Checked on this computer only.</span>
           <input type="file" accept=".zip,application/zip" hidden disabled={work || busy} onChange={(e) => takeFile(e.target.files[0])} />
         </label>
       ) : (
         <div className="paste">
-          <textarea aria-label="Code to check" placeholder="Paste your code here" value={code} onChange={(e) => setCode(e.target.value)} rows={9} spellCheck={false} />
+          <textarea aria-label="Code to check" placeholder="Paste your code here" value={code} onChange={(e) => setCode(e.target.value)} rows={14} spellCheck={false} />
           <div className="row2"><input aria-label="File name (optional)" placeholder="File name, optional (for example app.py)" value={fname} onChange={(e) => setFname(e.target.value)} />
             <button className="btn primary" disabled={work || busy || !code.trim()} onClick={() => go(() => api("/api/upload/code", "POST", { code, filename: fname || undefined, name: fname || "Pasted code" }))}>{work ? "Checking..." : "Check this code"}</button></div>
         </div>
@@ -100,18 +100,23 @@ function Drop({ onFresh, busy }) {
 function Projects({ projects, onOpen, onCreate, onFresh, busy, err }) {
   return (
     <section>
-      <h1>Check some code</h1>
-      <p className="muted">Drop a zip or paste code. ProofLoop checks it and shows the report.</p>
+      <h1>Check your code</h1>
+      <p className="lead">Add your code, ProofLoop checks it safely on a copy, then you read a short report.</p>
+      <ol className="steps">
+        <li><b>1</b><span>Add your code<small>Drop a zip or paste it</small></span></li>
+        <li><b>2</b><span>We check it<small>In a locked-down sandbox, about 10 to 90 seconds</small></span></li>
+        <li><b>3</b><span>Read the report<small>Plain words, nothing is changed</small></span></li>
+      </ol>
       <Drop onFresh={onFresh} busy={busy} />
       {err && <div className="err" role="alert">{err}</div>}
-      <h2>Your cases</h2>
-      {projects.length === 0 && <p className="note">No cases yet.</p>}
+      <h2>Your earlier checks</h2>
+      {projects.length === 0 && <p className="note">Nothing yet. Your checks will show up here.</p>}
       {projects.length > 0 && (<div className="grid">{projects.map((p) => (
         <button key={p.id} className="card tile" onClick={() => onOpen(p)}><Icon d={I.folder} /><b>{p.name}</b><span className="muted">{p.id}</span></button>))}</div>)}
-      <h2>Start a new case from a sample</h2>
+      <details className="more"><summary>No code handy? Try a sample</summary>
       <div className="grid">{FIXTURES.map((f) => (
         <div key={f.id} className="card tile static"><b>{f.name}</b><span className="muted">{f.note}</span>
-          <button className="btn" disabled={busy} onClick={() => onCreate(f)}>Use this sample</button></div>))}</div>
+          <button className="btn" disabled={busy} onClick={() => onCreate(f)}>Use this sample</button></div>))}</div></details>
     </section>
   );
 }
@@ -166,6 +171,34 @@ function LangChecks({ checks }) {
         {(v.baseline && v.baseline.notes || []).map((n, i) => <span key={i} className="note full">{n}</span>)}</li>))}</ul></div>);
 }
 
+function Progress({ mode }) {
+  const [t, setT] = useState(0);
+  useEffect(() => { const i = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(i); }, []);
+  const steps = ["Copy your code into a safe sandbox", "Run the project's own tests", "Break lines on purpose to see if tests notice", "Scan for risky patterns (secrets, unsafe calls)", mode === "fix" ? "Try fixes on the copy and re-check" : "Write the report"];
+  return (<div className="card progress" role="status" aria-live="polite">
+    <h2>Checking... {t}s</h2><div className="bar"><i /></div>
+    <p className="note">Usually 10 to 90 seconds, longer for big projects. Please keep this page open. This is what happens, in order:</p>
+    <ol>{steps.map((x, i) => <li key={i}>{x}</li>)}</ol></div>);
+}
+
+function Summary({ r }) {
+  const rep = r.report, rg = (rep.reference_gates || {}).findings || [];
+  const n = rep.bug_count || 0, g = rg.length;
+  const lc = Object.entries(r.language_checks || {});
+  let head, tone;
+  if (n + g === 0) { head = "No problems found by the checks that ran."; tone = "good"; }
+  else { head = `${n} thing${n === 1 ? "" : "s"} to look at${g ? ` (${g} security flag${g === 1 ? "" : "s"}, some on the same lines)` : ""}.`; tone = "warn"; }
+  const m = rep.evals.mutation || {};
+  return (<div className={"card summary " + tone}><h2>{head}</h2>
+    <ul>
+      {n + g === 0 && <li>"No problems" is not a guarantee. See "What was not checked" below.</li>}
+      {n + g > 0 && <li>Start with the Checklist below. Each line names the file and line number.</li>}
+      {m.mutants ? <li>Your tests noticed {m.killed} of {m.mutants} deliberate breaks. Fewer is weaker tests.</li> : null}
+      {lc.map(([l, v]) => v.status === "OK" ? <li key={l}>{l}: your tests noticed {v.killed} of {v.mutants_run} deliberate breaks.</li> : <li key={l}>{l}: could not run the tests here.</li>)}
+      <li>Your original files were not changed. Nothing was sent anywhere.</li>
+    </ul></div>);
+}
+
 function Case({ project, autorun }) {
   const [res, setRes] = useState(null); const [busy, setBusy] = useState(""); const [err, setErr] = useState("");
   useEffect(() => { setRes(null); if (autorun) { run("analyze"); } else api(`/api/projects/${project.id}/plus`).then(setRes).catch(() => {}); /* eslint-disable-next-line */ }, [project.id]);
@@ -176,13 +209,14 @@ function Case({ project, autorun }) {
   return (
     <section>
       <h1>{project.name}</h1>
-      <p className="muted">Finds bugs, writes tests for them, adds safety checks, then tries fixes on a copy.</p>
+      <p className="muted">Finds bugs and risky code, checks whether your tests would catch mistakes, and can try fixes on a copy.</p>
       <div className="actions">
-        <button className="btn primary" disabled={!!busy} onClick={() => run("analyze")}><Icon d={I.play} size={16} />{busy === "analyze" ? "Running in the sandbox..." : "Check bugs, evals and guardrails"}</button>
-        <button className="btn" disabled={!!busy} onClick={() => run("fix")}>{busy === "fix" ? "Trying fixes..." : "Try the fixes on a copy"}</button>
+        <button className="btn primary" disabled={!!busy} onClick={() => run("analyze")}><Icon d={I.play} size={16} />{busy === "analyze" ? "Checking..." : res ? "Check again" : "Run the check"}</button>
+        <button className="btn" disabled={!!busy} onClick={() => run("fix")}>{busy === "fix" ? "Trying fixes..." : "Try safe fixes (on a copy only)"}</button>
       </div>
       {err && <div className="err" role="alert">{err}</div>}
-      {res && res.report ? <><Report r={res} /><LangChecks checks={res.language_checks} /><Languages langs={res.languages} /></> : <p className="note">{busy ? "This takes about ten seconds." : "No result yet. Run a check."}</p>}
+      {busy ? <Progress mode={busy} /> : null}
+      {!busy && res && res.report ? <><Summary r={res} /><Report r={res} /><LangChecks checks={res.language_checks} /><Languages langs={res.languages} /></> : (!busy && <p className="note">No result yet. Press the blue button.</p>)}
     </section>
   );
 }
@@ -206,7 +240,7 @@ function App() {
       <aside className="side">
         <div className="logo"><Icon d={I.shield} size={22} /> ProofLoop</div>
         <nav>
-          <button className={!current ? "nav on" : "nav"} onClick={() => { setCurrent(null); setFresh(false); }}><Icon d={I.folder} />Cases</button>
+          <button className={!current ? "nav on" : "nav"} onClick={() => { setCurrent(null); setFresh(false); }}><Icon d={I.folder} />Home</button>
           {current && <button className="nav on"><Icon d={I.play} />{current.name}</button>}
         </nav>
         <button className="nav foot" onClick={logout}><Icon d={I.out} />Sign out</button>
