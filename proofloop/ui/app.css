@@ -29,42 +29,43 @@ details summary{cursor:pointer;font-weight:600}pre{overflow:auto;background:#f3f
 .paste textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:13px ui-monospace,Menlo,Consolas,monospace;resize:vertical}.row2{display:flex;gap:10px;margin-top:10px}.row2 input{flex:1}
 .full{flex-basis:100%}
 
-.lead{font-size:18px;color:#334155;margin:4px 0 18px}
+.lead{font-size:18px;color:var(--mute);margin:4px 0 18px}
 .steps{list-style:none;display:flex;gap:12px;padding:0;margin:0 0 18px;flex-wrap:wrap}
 .steps li{flex:1;min-width:200px;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px}
-.steps b{width:32px;height:32px;border-radius:50%;background:#2459d6;color:#fff;display:grid;place-items:center;flex:none}
-.steps span{display:flex;flex-direction:column;font-weight:600}.steps small{font-weight:400;color:#64748b}
+.steps b{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.steps span{display:flex;flex-direction:column;font-weight:600}.steps small{font-weight:400;color:var(--mute)}
 .zone{min-height:240px;font-size:18px;border:2px dashed #93a8d8;background:#f4f7ff}
 .zone b{font-size:22px}
 .progress .bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden}
-.progress .bar i{display:block;height:100%;width:35%;background:#2459d6;border-radius:6px;animation:slide 1.4s ease-in-out infinite}
+.progress .bar i{display:block;height:100%;width:35%;background:var(--blue);border-radius:6px;animation:slide 1.4s ease-in-out infinite}
 @keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
 .progress ol{margin:8px 0 0 18px;line-height:1.8}
 .summary{border-left:6px solid #94a3b8}.summary.good{border-left-color:#0f9d58}.summary.warn{border-left-color:#d98a00}
 .summary h2{margin-top:0;font-size:22px}.summary ul{margin:8px 0 0 18px;line-height:1.7}
-.more{margin:18px 0}.more summary{cursor:pointer;font-weight:600;color:#2459d6;margin-bottom:10px}
+.more{margin:18px 0}.more summary{cursor:pointer;font-weight:600;color:var(--blue);margin-bottom:10px}
 .btn{min-height:44px}textarea{font-size:15px}
 .summary{margin-bottom:16px}
 
-/* Theme v2: calm aurora look, glass cards, one accent. Same classes, no layout change. */
-:root{--bg:#f4f3ff;--blue:#5b4de0;--blue-d:#4638c4;--ink:#1b1740;--mute:#625f85;--line:#e4e1fb}
-body{background:radial-gradient(900px 500px at 8% -5%,#e1dcff 0,transparent 60%),radial-gradient(800px 480px at 100% 0,#d3f3ec 0,transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:.005em}
-h1{background:linear-gradient(90deg,#3d2fc0,#7a5af8 60%,#19a38a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:750;letter-spacing:-.02em}
-.side{background:rgba(255,255,255,.65);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
-.logo{color:var(--blue-d)}
-.nav.on{background:linear-gradient(90deg,#e9e5ff,#f1eeff);color:var(--blue-d)}
-.card{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px rgba(91,77,224,.08)}
-.tile{transition:transform .15s,box-shadow .15s}.tile:not(.static):hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(91,77,224,.16)}
-.btn{transition:transform .12s,box-shadow .12s}.btn:hover:not(:disabled){transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(135deg,#6a5cf0,#4a3bd0);border-color:transparent;box-shadow:0 6px 18px rgba(91,77,224,.35)}.btn.primary:hover{background:linear-gradient(135deg,#7466f6,#5143dc)}
-input:focus{outline:2px solid #cfc8ff;border-color:var(--blue)}
-.tab.on{background:#e9e5ff;color:var(--blue-d)}
-.steps li{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:16px}
-.steps b{background:linear-gradient(135deg,#6a5cf0,#19a38a)}
-.zone{background:linear-gradient(180deg,#faf9ff,#f1eeff);border:2px dashed #b7aef7;border-radius:20px;color:var(--blue)}.zone.over{background:#ebe7ff;border-color:var(--blue)}
-.progress .bar i{background:linear-gradient(90deg,#6a5cf0,#19a38a)}
-.lead{color:var(--mute)}
-.stat{background:#f4f2ff;border-radius:14px}
-:focus-visible{outline:3px solid #b7aef7;outline-offset:2px}
+/* Theme v3: warm paper, flat cards, one muted green accent. No gradients, no glass, no purple, no pure white, no Inter. */
+:root{--bg:#f3eee3;--card:#fbf8f1;--blue:#2f6b57;--blue-d:#1f4f3f;--ink:#25221b;--mute:#6a6456;--line:#d9d1bf;--goodbg:#dfece3;--warnbg:#f6e7c6;--badbg:#f4dcd5}
+body{background:var(--bg);font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:30px}
+.side{background:#ece5d5;border-right:1px solid var(--line)}
+.logo{color:var(--blue-d);font-family:Georgia,serif}
+.nav:hover{background:#e3dcc9}.nav.on{background:#d9e5da;color:var(--blue-d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:none}
+input,.paste textarea{background:#fffdf8;border-radius:6px}input:focus{outline:2px solid #9cc2b2;border-color:var(--blue)}
+.btn{border-radius:6px;background:#fffdf8}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:none}.btn.primary:hover{background:var(--blue-d)}
+.auth .btn{justify-content:center}
+.link{color:var(--blue-d)}
+.tab{border-radius:6px;background:#e9e2d0}.tab.on{background:#d9e5da;color:var(--blue-d)}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps b{background:var(--blue);border-radius:6px}
+.zone{background:#f0eadb;border:2px dashed #a89f88;border-radius:8px;color:var(--blue-d)}.zone.over{background:#e3ecde;border-color:var(--blue)}
+.progress .bar{background:#e3dcc9;border-radius:3px}.progress .bar i{background:var(--blue);border-radius:3px}
+.stat{background:#efe9da;border-radius:6px}.stamp{border-radius:6px}.badge{border-radius:4px}
+.lead{color:var(--mute)}pre{background:#efe9da}code{background:#ece5d5}
+.tile{transition:border-color .15s}.tile:not(.static):hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid #9cc2b2;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.auth .btn{justify-content:center}.link{color:var(--blue)}
