@@ -1,25 +1,26 @@
-2026-12-02 22:07 UTC  (python 3.10.12)
+2026-12-02 22:15 UTC  (python 3.10.12)
 test_audit_hardening         ran=46  OK 23s
 test_bugcheck                ran=8   OK 3s
 test_evalgen                 ran=8   OK 13s
-test_fixloop                 ran=9   OK 22s
-test_forged_runner           ran=3   OK 0s
+test_fixloop                 ran=9   OK 21s
+test_forged_runner           ran=3   OK 1s
 test_guardadd                ran=5   OK 5s
 test_guardrails              ran=5   OK 4s
-test_loose_discovery         ran=3   OK 0s
-test_plus_cp16               ran=7   OK 4s
+test_loose_discovery         ran=3   OK 1s
+test_plus_cp16               ran=7   OK 5s
 test_plus_cp21               ran=1   OK 0s
 test_plus_cp9                ran=2   OK 2s
 test_plus_deps               ran=4   OK 7s
 test_plus_drills             ran=14  OK 18s
 test_plus_jsrules            ran=7   OK 0s
-test_plus_langs              ran=9   OK 7s
+test_plus_langs              ran=9   OK 8s
 test_plus_secfix             ran=2   OK 1s
-test_plus_service            ran=8   OK 21s
+test_plus_service            ran=8   OK 23s
 test_plus_spec               ran=7   OK 7s
-test_proofloop               ran=30  OK 17s
-test_release_readiness       ran=29  OK 12s
-test_scorecard               ran=5   OK 10s
+test_proofloop               ran=30  OK 18s
+test_release_readiness       ran=29  OK 14s
+test_scorecard               ran=5   OK 11s
+test_ui_headline             ran=2   OK 0s
 test_upload                  ran=10  OK 2s
 test_validator               ran=5   OK 4s
-SUMMARY: modules=23 ran=227 passed=227 FAILED_MODULES=0 SKIPPED/BLOCKED=0 wall=64s
+SUMMARY: modules=24 ran=229 passed=229 FAILED_MODULES=0 SKIPPED/BLOCKED=0 wall=66s

@@ -134,7 +134,8 @@ function Report({ r }) {
         <div className={"stamp " + (clean ? "ok" : "bad")}><Icon d={clean ? I.check : I.alert} size={22} />{clean ? "Clean" : (!rep.bug_count && !rg.length ? "No issues found by the checks that ran" : "Not clean")}</div>
         <p className="muted">{r.mode === "fix" ? "Checked after trying fixes on a copy." : "Checked. Nothing was changed."} Commit <code>{String(r.sha || "").slice(0, 10)}</code>. Report signature {r.verify && r.verify.valid ? "valid" : <b>INVALID</b>}.</p>
         <div className="stats">
-          <Stat label="Issues found" value={rep.bug_count} tone={rep.bug_count ? "warn" : ""} />
+          <Stat label="Bugs found" value={rep.bug_count} tone={rep.bug_count ? "warn" : ""} />
+          <Stat label="Security flags" value={((rep.reference_gates || {}).findings || []).length} tone={((rep.reference_gates || {}).findings || []).length ? "warn" : ""} />
           <Stat label="Baseline checks" value={rep.evals.baseline.status} tone={rep.evals.baseline.status === "PASS" ? "good" : "warn"} />
           <Stat label="Deliberate breaks caught" value={m.mutants ? `${m.killed}/${m.mutants}` : "n/a"} />
         </div>
@@ -187,7 +188,7 @@ function Summary({ r }) {
   const lc = Object.entries(r.language_checks || {});
   let head, tone;
   if (n + g === 0) { head = "No problems found by the checks that ran."; tone = "good"; }
-  else { head = `${n} thing${n === 1 ? "" : "s"} to look at${g ? ` (${g} security flag${g === 1 ? "" : "s"}, some on the same lines)` : ""}.`; tone = "warn"; }
+  else { head = `${n + g} thing${n + g === 1 ? "" : "s"} to look at (${n} bug${n === 1 ? "" : "s"}, ${g} security flag${g === 1 ? "" : "s"}).`; tone = "warn"; }
   const m = rep.evals.mutation || {};
   return (<div className={"card summary " + tone}><h2>{head}</h2>
     <ul>
