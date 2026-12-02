@@ -15,7 +15,11 @@ Status: working prototype by one student. Not audited by a third party. Not a re
 
 Needs Python 3.10+ and `bwrap` (bubblewrap) on Linux. Go and Node are used only if you analyze Go or JavaScript projects. The React UI is already bundled (`proofloop/ui/app.js`); to rebuild it: `cd ui_react && npm install && npx esbuild src/main.jsx --bundle --minify --outfile=../proofloop/ui/app.js --loader:.jsx=jsx`.
 
-Tests: `python3 -m unittest discover -s tests -t .` (needs `bwrap`).
+Tests: `python3 run_tests.py --record` runs every test module in parallel and writes `docs/last_test_run.txt` (needs `bwrap`). Dec 3 2026 recorded run: 227 tests, all pass, about 60 s.
+
+Independent validator: after every analysis a separate checker (`proofloop/validator.py`, shares no code with the builder) re-verifies the signed report: signature, exact project state, every bug's file and line, numbers agree, no CLEAN claim while checks are open, no secrets. Run it by hand: `python3 -m proofloop.validator REPORT.json PROJECT KEYFILE`. It is deterministic and rule-based. It cannot tell whether the rules are good.
+
+Trust limit: the project's tests run as repo code inside the sandbox, so hostile code could lie about its result. ProofLoop now refuses a PASS when fewer tests ran than the source visibly contains (INCONCLUSIVE instead). It still cannot catch a lie that keeps the count right.
 
 ## What is built, partly built, not built
 

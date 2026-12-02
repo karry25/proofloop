@@ -135,8 +135,11 @@ def _open_is_closed(tree, call):
     """open(...) is fine if assigned to a name that is later .close()d, or used as an argument/chained read (f.read())."""
     for p in ast.walk(tree):
         if isinstance(p, ast.Attribute) and p.value is call and p.attr in ("read", "readlines", "readline"): return True   # open(p).read(): freed at once
-        if isinstance(p, ast.Assign) and p.value is call and len(p.targets) == 1 and isinstance(p.targets[0], ast.Name):
-            nm = p.targets[0].id
+        tgt = None
+        if isinstance(p, ast.Assign) and p.value is call and len(p.targets) == 1: tgt = p.targets[0]
+        elif isinstance(p, ast.AnnAssign) and p.value is call: tgt = p.target       # `f: IO[str] = open(...)` (found by hand-check on python-dotenv)
+        if isinstance(tgt, ast.Name):
+            nm = tgt.id
             for s in ast.walk(tree):
                 if isinstance(s, ast.Call) and isinstance(s.func, ast.Attribute) and s.func.attr == "close" and isinstance(s.func.value, ast.Name) and s.func.value.id == nm:
                     return True

@@ -75,7 +75,7 @@ def analyze(src, data_dir, fix=True, mutation_cap=20, spec_md=None, rules_md=Non
     loop = fixloop.run(work) if fix else None
     if loop is None:
         manifest = evalgen.generate(work, findings=[i for i in sc0["items"] if i["src"] == "cp1"])
-        loop = {"items": [], "verdict": "NOT_CLEAN", "baseline_evals": evalgen.run(work)["status"], "before_total": sc0["total"], "after_total": sc0["total"]}
+        loop = {"items": [], "verdict": "NOT_CLEAN" if sc0["total"] else "NOT_VERIFIED", "baseline_evals": evalgen.run(work)["status"], "before_total": sc0["total"], "after_total": sc0["total"]}
     else:
         manifest = {"counts": {k: v for k, v in _manifest_counts(work).items()}, "blocked": []}
     not_checked += list(loop.get("eval_blocked") or manifest.get("blocked") or [])

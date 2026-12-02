@@ -35,5 +35,18 @@ class TestValidator(unittest.TestCase):
         v = validator.validate(out["report"], d, self.key); self.assertIn("V2", [c["id"] for c in v["checks"] if c["result"] == "FAIL"])
 
 
+class TestHandCheckFixes(unittest.TestCase):
+    """False alarms found by hand-checking real repos (python-dotenv, tomli)."""
+    def test_annotated_open_closed_later_is_not_flagged(self):
+        from proofloop import bugcheck
+        d = mk({"a.py": "import io\n\ndef f(p):\n    src: io.IOBase = open(p)\n    try:\n        x = 1\n    except BaseException:\n        src.close()\n        raise\n    return x\n"})
+        self.assertEqual([f for f in bugcheck.scan_dir(d)["findings"] if f["rule"] == "B005"], [])
+
+    def test_dev_requirements_not_a_production_finding_but_main_one_is(self):
+        from proofloop.plus import gates
+        d = mk({"requirements.txt": "flask\n", "benchmark/requirements.txt": "numpy\n", "requirements-docs.txt": "sphinx\n"})
+        self.assertEqual([f["file"] for f in gates.project_gates(d)], ["requirements.txt"])
+
+
 if __name__ == "__main__":
     unittest.main()

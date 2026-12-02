@@ -45,3 +45,26 @@ details summary{cursor:pointer;font-weight:600}pre{overflow:auto;background:#f3f
 .more{margin:18px 0}.more summary{cursor:pointer;font-weight:600;color:#2459d6;margin-bottom:10px}
 .btn{min-height:44px}textarea{font-size:15px}
 .summary{margin-bottom:16px}
+
+/* Theme v2: calm aurora look, glass cards, one accent. Same classes, no layout change. */
+:root{--bg:#f4f3ff;--blue:#5b4de0;--blue-d:#4638c4;--ink:#1b1740;--mute:#625f85;--line:#e4e1fb}
+body{background:radial-gradient(900px 500px at 8% -5%,#e1dcff 0,transparent 60%),radial-gradient(800px 480px at 100% 0,#d3f3ec 0,transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:.005em}
+h1{background:linear-gradient(90deg,#3d2fc0,#7a5af8 60%,#19a38a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:750;letter-spacing:-.02em}
+.side{background:rgba(255,255,255,.65);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+.logo{color:var(--blue-d)}
+.nav.on{background:linear-gradient(90deg,#e9e5ff,#f1eeff);color:var(--blue-d)}
+.card{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px rgba(91,77,224,.08)}
+.tile{transition:transform .15s,box-shadow .15s}.tile:not(.static):hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(91,77,224,.16)}
+.btn{transition:transform .12s,box-shadow .12s}.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#6a5cf0,#4a3bd0);border-color:transparent;box-shadow:0 6px 18px rgba(91,77,224,.35)}.btn.primary:hover{background:linear-gradient(135deg,#7466f6,#5143dc)}
+input:focus{outline:2px solid #cfc8ff;border-color:var(--blue)}
+.tab.on{background:#e9e5ff;color:var(--blue-d)}
+.steps li{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:16px}
+.steps b{background:linear-gradient(135deg,#6a5cf0,#19a38a)}
+.zone{background:linear-gradient(180deg,#faf9ff,#f1eeff);border:2px dashed #b7aef7;border-radius:20px;color:var(--blue)}.zone.over{background:#ebe7ff;border-color:var(--blue)}
+.progress .bar i{background:linear-gradient(90deg,#6a5cf0,#19a38a)}
+.lead{color:var(--mute)}
+.stat{background:#f4f2ff;border-radius:14px}
+:focus-visible{outline:3px solid #b7aef7;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.auth .btn{justify-content:center}.link{color:var(--blue)}

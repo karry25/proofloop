@@ -127,10 +127,34 @@ def run_tests(work):
     (skipping hidden, venv and cache dirs). Nothing found -> INCONCLUSIVE (never PASS)."""
     for d in ("tests", "test"):
         if os.path.isdir(os.path.join(work, d)):
-            return _harness(work, "discover", d)
+            return _cross_check(_harness(work, "discover", d), os.path.join(work, d))
     if any(True for _ in find_loose_tests(work)):
-        return _harness(work, "discover", ".")
+        return _cross_check(_harness(work, "discover", "."), work)
     return {"status": "INCONCLUSIVE", "tests_run": 0, "reason": "no test files found (tests/, test/, test*.py)"}
+
+
+def static_test_count(root):
+    """Counts unittest.TestCase test methods by reading the source (AST), without running or importing anything."""
+    import ast
+    n = 0
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if d not in (".git", "__pycache__", "venv", ".venv", "node_modules")]
+        for f in fn:
+            if not (f.endswith(".py") and f.startswith("test")): continue
+            try: tree = ast.parse(open(os.path.join(dp, f), errors="ignore").read())
+            except (SyntaxError, ValueError): continue
+            for c in ast.walk(tree):
+                if isinstance(c, ast.ClassDef) and any((getattr(b, "attr", None) or getattr(b, "id", "")) in ("TestCase", "IsolatedAsyncioTestCase") for b in c.bases):
+                    n += sum(1 for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith("test"))
+    return n
+
+
+def _cross_check(res, root):
+    """The in-sandbox runner is repo-controlled code and could claim a smaller (or no) failure count. If it reports
+    FEWER tests than the source visibly contains, the result is not trusted: INCONCLUSIVE, never PASS."""
+    if res["status"] == "PASS" and res["tests_run"] < static_test_count(root):
+        return dict(res, status="INCONCLUSIVE", reason="runner reported %d tests but the source contains %d: result not trusted" % (res["tests_run"], static_test_count(root)))
+    return res
 
 
 def find_loose_tests(root):

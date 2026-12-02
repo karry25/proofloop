@@ -17,7 +17,7 @@ def project_gates(root):
             rel = os.path.relpath(os.path.join(dp, f), root)
             if f == ".env" or (f.startswith(".env.") and not f.endswith((".example", ".sample", ".template"))):
                 out.append(dict(rule="GATE-ENV-FILE", file=rel, line=0, detail="file present (contents not read or shown)"))
-            if re.match(r"requirements.*\.txt$", f):
+            if re.match(r"requirements.*\.txt$", f) and not re.search(r"(?i)(^|[-_/\\])(dev|docs?|tests?|test-requirements|bench\w*|fuzz\w*|profil\w*|scripts?|lint\w*|ci)([-_./\\]|$)", rel):   # dev-only requirement files are not production gates (hand-check on tomli, python-dotenv)
                 for i, ln in enumerate(open(os.path.join(dp, f), errors="ignore").read().splitlines(), 1):
                     l = ln.split("#")[0].strip()
                     if l and not l.startswith(("-", "http", "git+")) and "==" not in l and "@" not in l:
