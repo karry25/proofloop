@@ -1,0 +1,19 @@
+--- readyz
+{"db": true, "sandbox": true}
+--- headers
+HTTP/1.0 200 OK
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+--- register
+{"ok": true, "csrf": "825d8d7f554a2566696a0b9fd98b3e0d"}Set-Cookie: pl_session=uN0L6jLW9PrC1vQjunrqcgNxb7FOj_so2ry-wW6tq7U; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400; Secure
+--- plain http to TLS port
+(exit 0)
+--- metrics
+{"requests": 3, "errors_4xx": 0, "errors_5xx": 0, "started": 1794387711.2332869, "uptime_s": 2}--- access log sample (must hold no email/password/cookie)
+{"ts":1794387713,"rid":"45115e2e","m":"GET","path":"/healthz","status":200,"ms":0}
+{"ts":1794387713,"rid":"77640fda","m":"POST","path":"/api/register","status":200,"ms":81}
+{"ts":1794387713,"rid":"08dc8dec","m":"GET","path":"/metrics","status":200,"ms":0}
+leaks in log: 0
+--- CLI backup/restore rehearsal
+backup ok, 2 files
+restore ok, verified (2 files)
+ok users=1

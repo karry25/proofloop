@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProofLoop</title>
+<style>
+:root{
+  --paper:#fbf7ef; --ink:#2b2748; --soft:#6a6684; --line:#e6dfd0;
+  --lav:#e8e0fb; --lavd:#5a41b5;
+  --mint:#d5efdd; --mintd:#1b6a3a;
+  --rose:#fbdcd8; --rosed:#9f2a2e;
+  --butter:#fdf0c3; --butterd:#7a5200;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;
+  background:var(--paper) repeating-linear-gradient(to bottom,transparent 0,transparent 35px,#efe8d8 36px)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 20px 60px}
+/* masthead */
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.6rem;font-weight:700;letter-spacing:-.01em}
+.brand svg{width:38px;height:38px;flex:none}
+.case{font-family:var(--mono);font-size:.7rem;color:var(--soft);text-align:right}
+.case button{all:unset;cursor:pointer;color:var(--lavd);text-decoration:underline;font-family:system-ui}
+/* loop tracker */
+.track{display:flex;align-items:center;margin:4px 0 26px;padding:0;list-style:none}
+.track li{flex:1;display:flex;flex-direction:column;align-items:center;font-size:.72rem;color:var(--soft);position:relative;text-align:center}
+.track li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.track li:first-child::before{display:none}
+.track .dot{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1;display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.track li.done .dot{background:var(--mint);border-color:var(--mintd);color:var(--mintd)}
+.track li.done::before,.track li.now::before{background:var(--mintd)}
+.track li.now .dot{border-color:var(--lavd);background:var(--lav);color:var(--lavd)}
+.track li.now{color:var(--ink);font-weight:700}
+/* sheet */
+.sheet{background:#fff;border:2px solid var(--ink);border-radius:6px 22px 6px 22px;padding:26px 24px;box-shadow:6px 6px 0 var(--lav)}
+h1{font-family:var(--serif);font-size:1.9rem;line-height:1.15;margin:0 0 6px}
+p.lead{margin:0 0 20px;color:var(--soft)}
+.btn{display:block;width:100%;min-height:56px;font:inherit;font-weight:700;font-size:1.05rem;color:#fff;background:var(--lavd);
+  border:2px solid var(--ink);border-radius:14px;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 var(--ink);margin-top:22px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.link{all:unset;cursor:pointer;color:var(--lavd);text-decoration:underline;display:inline-block;margin-top:16px;font-size:.85rem}
+:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
+/* inputs */
+label.f{display:block;font-size:.8rem;font-weight:700;margin:12px 0 6px}
+input[type=email],input[type=password],textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:10px;background:#fffdf8;color:var(--ink)}
+textarea{min-height:170px;font-family:var(--mono);font-size:.8rem;line-height:1.6}
+/* case cards */
+.cards{display:grid;gap:14px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:16px 18px;border:2px solid var(--ink);border-radius:14px;background:#fffdf8}
+.card:hover{background:var(--lav)}
+.card b{display:block;font-size:1.05rem}.card span{font-size:.8rem;color:var(--soft)}
+.sub{font-family:var(--serif);font-size:1rem;margin:22px 0 10px;color:var(--soft)}
+/* stamp */
+.stampwrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 22px}
+.stamp{font-family:var(--serif);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:1.9rem;
+  padding:10px 22px;border:5px double currentColor;border-radius:10px;transform:rotate(-4deg);text-align:center;line-height:1.1}
+.stamp small{display:block;font-size:.5em;letter-spacing:.08em;margin-top:4px;font-family:system-ui}
+.v-ok{color:var(--mintd);background:var(--mint)}.v-bad{color:var(--rosed);background:var(--rose)}.v-warn{color:var(--butterd);background:var(--butter)}
+.seal{font-family:var(--mono);font-size:.72rem;color:var(--soft);margin-top:16px}
+.seal b{color:var(--ink)}
+/* ledger */
+.ledger{list-style:none;margin:20px 0 0;padding:0;border-top:2px solid var(--ink)}
+.ledger li{border-bottom:1px dashed var(--line)}
+.row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;cursor:pointer}
+.mark{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.m-ok{background:var(--mint);color:var(--mintd)}.m-bad{background:var(--rose);color:var(--rosed)}.m-warn{background:var(--butter);color:var(--butterd)}
+.rt{flex:1;font-size:.9rem}.rs{font-size:.65rem;font-weight:800;letter-spacing:.06em}
+.why{display:none;padding:0 0 12px 42px;font-size:.75rem;color:var(--soft)}
+li.open .why{display:block}
+/* rules review */
+.rule{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+.rule input{width:22px;height:22px;margin-top:2px;accent-color:var(--lavd);flex:none}
+.pill{display:inline-block;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;letter-spacing:.05em;vertical-align:middle}
+/* proof */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.ba div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+.ba em{display:block;font-style:normal;font-size:.65rem;color:var(--soft);letter-spacing:.08em;text-transform:uppercase}
+.ba strong{font-family:var(--serif);font-size:1.5rem}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--lavd)}
+pre{background:#f6f2fd;border-radius:10px;padding:12px;overflow:auto;font-size:.68rem;line-height:1.5;margin:10px 0 0}
+.note{font-size:.75rem;color:var(--soft);margin-top:14px}
+.err{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--rose);color:var(--rosed);font-weight:600;font-size:.8rem;display:none}
+.err.on{display:block}
+.hide{display:none}
+@media (max-width:520px){html{font-size:18px}.sheet{padding:20px 16px}.stamp{font-size:1.45rem}.track li{font-size:.62rem}}
+</style></head>
+<body><div class="wrap">
+<header class="mast">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#5a41b5" stroke-width="5" stroke-dasharray="78 16" stroke-linecap="round"/><path d="M13 20.5l5 5 9-11" fill="none" stroke="#1b6a3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>ProofLoop</div>
+  <div class="case" id="caseinfo"></div>
+</header>
+<ol class="track" id="track" aria-label="Progress"></ol>
+<main class="sheet" id="view" aria-live="polite"></main>
+<div class="err" id="err" role="alert"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:{'Content-Type':'application/json','X-PL-CSRF':(window.__csrf||'1')},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||('Error '+r.status));if(j&&j.csrf)window.__csrf=j.csrf;return j}
+const DEFAULT_MD="- All tests must pass\n- No hardcoded secrets or credentials\n- Tenant isolation: users must never read another tenant's data\n- Failed approvals must not report success\n- Tests must not be skipped or weakened";
+const S={pid:null,name:'',rules:null,audit:null,proof:null,md:DEFAULT_MD};
+const STEPS=['Case','Rules','Verdict','Proof'];
+function err(m){const e=$('err');e.textContent=m||'';e.classList.toggle('on',!!m)}
+function track(i){$('track').innerHTML=STEPS.map((n,k)=>`<li class="${k<i?'done':k===i?'now':''}"><span class="dot">${k<i?'✓':k+1}</span>${n}</li>`).join('')}
+function head(){$('caseinfo').innerHTML=S.pid?`Case <b>${esc(S.name)}</b><br><button onclick="go('case')">switch case</button> · <button onclick="go('plus')">evals &amp; guardrails</button>`:''}
+async function busy(btn,fn){btn.disabled=true;err('');try{await fn()}catch(e){err(e.message)}finally{btn.disabled=false}}
+const FX={'insecure-shop':['Insecure shop','Hard-coded key, leaky login codes, weak hashing.'],'tenant-bug':['Leaky tenants','A customer can read another customer\'s invoices.'],'approval-bug':['Fake approvals','A job says "approved" even when the action failed.']};
+
+function go(step){head();
+  if(step==='signin')return signin();
+  if(step==='case'){track(0);return caseView()}
+  if(step==='rules'){track(1);return rulesView()}
+  if(step==='verdict'){track(2);return verdictView()}
+  if(step==='proof'){track(3);return proofView()}
+  if(step==='plus')return plusView()}
+
+function signin(){track(-1);$('track').innerHTML='';$('view').innerHTML=`
+<h1>Open the evidence file</h1><p class="lead">Sign in to check code and see what is really proven.</p>
+<label class="f" for="em">Email</label><input id="em" type="email" autocomplete="username">
+<label class="f" for="pw">Password (10+ characters)</label><input id="pw" type="password" autocomplete="current-password">
+<label class="f" for="mc">Authenticator code (only if you turned on two-step sign-in)</label><input id="mc" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+<button class="btn" id="b1">Sign in</button><button class="link" id="b2">Create a new account instead</button>`;
+  const run=k=>busy($('b1'),async()=>{await api('/api/'+k,'POST',{email:$('em').value,password:$('pw').value,code:$('mc').value||undefined});await start()});
+  $('b1').onclick=()=>run('login');$('b2').onclick=()=>run('register')}
+
+async function start(){const ps=await api('/api/projects');S.projects=ps;go('case')}
+
+function caseView(){const ps=S.projects||[];
+  $('view').innerHTML=`<h1>Which code are we putting on trial?</h1><p class="lead">Local practice cases only. No GitHub is connected.</p>
+  ${ps.length?`<div class="sub">Your cases</div><div class="cards">${ps.map(p=>`<button class="card" data-open="${esc(p.id)}" data-name="${esc(p.name)}"><b>${esc(p.name)}</b><span>${esc(p.id)}</span></button>`).join('')}</div>`:''}
+  <div class="sub">Start a new case</div><div class="cards">${Object.entries(FX).map(([k,v])=>`<button class="card" data-new="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{S.pid=b.dataset.open;S.name=b.dataset.name;S.rules=null;S.audit=null;go('rules')});
+  document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>busy(b,async()=>{const p=await api('/api/projects','POST',{fixture:b.dataset.new,name:FX[b.dataset.new][0]});S.pid=p.id;S.name=p.name;S.rules=null;S.audit=null;S.projects=await api('/api/projects');go('rules')}))}
+
+function rulesView(){
+  if(!S.rules){$('view').innerHTML=`<h1>What must be true?</h1><p class="lead">Write your standards, one per line starting with a dash. Each one is matched to a real check.</p>
+  <textarea id="md" aria-label="Standards">${esc(S.md)}</textarea><button class="btn" id="go">Review the rules</button>`;
+    $('go').onclick=()=>busy($('go'),async()=>{S.md=$('md').value;S.rules=await api(`/api/projects/${S.pid}/policy`,'POST',{markdown:S.md});go('rules')});return}
+  const pill=r=>r.state==='PROPOSED'?`<span class="pill m-ok">CHECKED BY TOOL</span>`:r.state==='HUMAN_REVIEW_REQUIRED'?`<span class="pill m-warn">NEEDS A HUMAN</span>`:`<span class="pill m-bad">REFUSED</span>`;
+  $('view').innerHTML=`<h1>Here is how I will check it</h1><p class="lead">Untick anything you do not want enforced. "Needs a human" rules can never pass automatically. Refused lines look like orders to the tool, not standards.</p>
+  ${S.rules.map(r=>`<label class="rule"><input type="checkbox" value="${esc(r.id)}" ${r.state==='PROPOSED'?'checked':''} ${r.state==='REJECTED_INJECTION'?'disabled':''}><span>${esc(r.text)}${pill(r)}</span></label>`).join('')}
+  <button class="btn" id="go">Run the audit</button><button class="link" id="ed">Edit the standards</button>`;
+  $('ed').onclick=()=>{S.rules=null;go('rules')};
+  $('go').onclick=()=>busy($('go'),async()=>{const ids=[...document.querySelectorAll('.rule input:checked')].map(i=>i.value);
+    await api(`/api/projects/${S.pid}/activate`,'POST',{rule_ids:ids});S.audit=await api(`/api/projects/${S.pid}/audit`,'POST',{});S.proof=null;go('verdict')})}
+
+function stampOf(d){return d==='ELIGIBLE_FOR_REVIEW'?['v-ok','Ready for review','proved on this commit only']:['v-bad','Blocked','something is missing or failing']}
+function ledger(g){const mk={PASS:['m-ok','✓'],FAIL:['m-bad','✕']};
+  return `<ul class="ledger">${g.rules.map((r,i)=>{const m=mk[r.status]||(['NOT_RUN','BLOCKED'].includes(r.status)?['m-bad','✕']:['m-warn','?']);
+  return `<li><button class="row" aria-expanded="false" onclick="this.parentNode.classList.toggle('open');this.setAttribute('aria-expanded',this.parentNode.classList.contains('open'))"><span class="mark ${m[0]}">${m[1]}</span><span class="rt">${esc(r.text)}</span><span class="rs ${m[0]}" style="background:none">${esc(r.status.replace(/_/g,' '))}</span></button><div class="why">${esc(r.why)}${r.interpretation?`<br><b>What was actually checked:</b> ${esc(r.interpretation)}`:''}${r.human_review?`<br><b>A person must verify this rule.</b> ProofLoop did not check it.`:''}${r.evidence_ts?`<br><b>Evidence time:</b> ${esc(r.evidence_ts)} (expires after 24 h)`:''}</div></li>`}).join('')}</ul>`}
+
+function verdictView(){const a=S.audit,g=a.gate,[cls,t,sub]=stampOf(g.decision);
+  const fixable=a.findings.find(f=>['tenant_isolation','approval_integrity'].includes(f.check_type)&&f.repro==='REPRODUCED');
+  $('view').innerHTML=`<div class="stampwrap"><div class="stamp ${cls}">${t}<small>${sub}</small></div>
+  <div class="seal">commit <b>${esc(a.sha.slice(0,10))}</b></div></div>${ledger(g)}
+  <p class="note">${g.decision==='BLOCKED'?'Tap a line to see why.':'Eligible for review is not a security certificate. It only means the listed checks passed.'}</p>
+  ${fixable?`<button class="btn" id="go">Prove the bug, then fix it</button>`:`<button class="btn" id="go">Run the audit again</button>`}
+  <button class="link" id="ed">Change the standards</button>`;
+  $('ed').onclick=()=>{S.rules=null;go('rules')};
+  $('go').onclick=()=>busy($('go'),async()=>{if(fixable){S.proof=await api(`/api/projects/${S.pid}/repair`,'POST',{audit_id:a.id,check_type:fixable.check_type});go('proof')}else{S.audit=await api(`/api/projects/${S.pid}/audit`,'POST',{});go('verdict')}})}
+
+function proofView(){const b=S.proof,ok=b.outcome==='VERIFIED_LOCAL_BRANCH',cls=ok?'v-ok':(['NOT_REPRODUCED','NOT_REPAIRABLE','NO_SAFE_FIX'].includes(b.outcome)?'v-warn':'v-bad');
+  const label=ok?'Fix proven':b.outcome.replace(/_/g,' ').toLowerCase();
+  $('view').innerHTML=`<div class="stampwrap"><div class="stamp ${cls}">${esc(label)}<small>${ok?'proved on a new local commit':'no change made'}</small></div></div>
+  <div class="ba"><div><em>Before the fix</em><strong>${esc(b.before_status||'-')}</strong></div><div><em>After the fix</em><strong>${esc(b.after_status||'-')}</strong></div></div>
+  ${b.gate_on_fix?`<p class="lead">New commit <span class="seal"><b>${esc((b.fixed_sha||'').slice(0,10))}</b></span> verdict: <b style="color:${b.gate_on_fix.decision==='ELIGIBLE_FOR_REVIEW'?'var(--mintd)':'var(--rosed)'}">${esc(b.gate_on_fix.decision.replace(/_/g,' '))}</b></p>`:''}
+  ${b.patch?`<details><summary>See exactly what changed</summary><pre>${esc(b.patch)}</pre></details>`:''}
+  <p class="note">${esc(b.note)}. Written by: ${esc(b.model)}. Saved on a local branch only. Nothing merged, pushed or deployed. A pull request needs your explicit OK and a GitHub connection.</p>
+  <button class="btn" id="go">Back to the case file</button>`;
+  $('go').onclick=()=>go('rules')}
+
+
+function plusRender(r){const rep=r.report,v=r.verify,clean=rep.loop.verdict==='CLEAN',m=rep.evals.mutation;
+  const open=r.mode==='fix'?rep.guardrails.open.length+(rep.loop.after_total||0):null;
+  const mut=m&&m.mutants!=null?`${m.killed} of ${m.mutants} deliberate breaks caught (${Math.round(m.kill_rate*100)}%)`:esc(m&&m.status||'not run');
+  return `<div class="stampwrap"><div class="stamp ${clean?'v-ok':'v-bad'}">${clean?'Clean':'Not clean'}<small>${r.mode==='fix'?'after trying fixes on a copy':'checked, nothing changed'}</small></div>
+  <div class="seal">commit <b>${esc(r.sha.slice(0,10))}</b> · report ${v.valid?'signature valid':'<b>SIGNATURE INVALID</b>'}</div></div>
+  <div class="ba"><div><em>Issues found</em><strong>${rep.bug_count}</strong></div><div><em>${r.mode==='fix'?'Still open after fixes':'Fixes tried'}</em><strong>${r.mode==='fix'?open:'not yet'}</strong></div></div>
+  <p class="note">Evals: baseline ${esc(rep.evals.baseline.status)} on the original code. Mutation check: ${mut}.</p>
+  <div class="sub">Checklist</div><ol id="pl-list" style="padding-left:22px;margin:0">${r.checklist.map(c=>`<li><code>${esc(c.file)}:${esc(c.line)}</code> ${esc(c.rule)}</li>`).join('')}</ol>
+  ${r.loop.length?`<div class="sub">Fix loop (max 3 rounds each)</div><ul class="ledger">${r.loop.map(i=>`<li><div class="row"><span class="mark ${i.status==='FIXED'?'m-ok':'m-bad'}">${i.status==='FIXED'?'✓':'✕'}</span><span class="rt">${esc(i.id)} · ${esc(i.status)} · rounds ${i.rounds} · reverts ${i.reverts}</span></div></li>`).join('')}</ul>`:''}
+  ${r.no_safe_fix.length?`<p class="note">No safe automatic fix (needs a human): ${r.no_safe_fix.map(esc).join(', ')}</p>`:''}
+  ${r.preview_diff?`<details><summary>See the proposed changes (secrets masked)</summary><pre>${esc(r.preview_diff)}</pre></details>`:''}
+  <details><summary>What was not checked</summary><ul>${rep.not_checked.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>
+  <p class="note">Your original code is never edited. Changes exist only in a temporary copy. Nothing is pushed or uploaded.</p>`}
+async function plusView(){$('track').innerHTML='';
+  $('view').innerHTML=`<h1>Evals and guardrails</h1><p class="lead">Finds bugs, writes tests for them, adds safety checks, then tries fixes on a copy.</p>
+  <div id="pl-out"></div><button class="btn" id="pa">Check bugs, evals and guardrails</button>
+  <button class="btn" id="pf" style="background:var(--mintd)">Try the fixes on a copy</button><button class="link" id="back">Back to the case file</button>`;
+  $('back').onclick=()=>go(S.rules?'rules':'case');
+  const show=r=>{$('pl-out').innerHTML=plusRender(r)};
+  if(!S.pid){$('pl-out').innerHTML='<p class="note">Pick a case first.</p>';$('pa').disabled=$('pf').disabled=true;return}
+  try{show(await api(`/api/projects/${S.pid}/plus`))}catch(e){}
+  const run=(btn,mode)=>btn.onclick=()=>busy(btn,async()=>{$('pl-out').innerHTML='<p class="note">Running in the sandbox, about 10 seconds...</p>';show(await api(`/api/projects/${S.pid}/plus`,'POST',{mode}))});
+  run($('pa'),'analyze');run($('pf'),'fix')}
+
+(async()=>{try{await start()}catch(e){signin()}})();
+</script></body></html>

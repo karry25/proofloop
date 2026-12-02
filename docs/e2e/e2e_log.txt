@@ -1,0 +1,11 @@
+OK   sign-in screen renders
+OK   register + land on case screen (CSRF token flow)
+OK   new fixture project -> rules screen
+INFO rules screen text starts: "ProofLoop\nCase Leaky tenants\nswitch case\n✓\nCase\n2\nRules\n3\nVerdict\n4\nProof\nWhat must be true?\n\nWrite your standards, one "
+OK   rules step progressed
+INFO after click: "ProofLoop\nCase Leaky tenants\nswitch case\n✓\nCase\n2\nRules\n3\nVerdict\n4\nProof\nHere is how I will check it\n\nUntick anything you do not want enforced. \"Needs a human\" rules can never pass automatically. Ref"
+OK   audit ran, verdict stamp shown
+INFO verdict: "ProofLoop\nCase Leaky tenants\nswitch case\n✓\nCase\n✓\nRules\n3\nVerdict\n4\nProof\nBLOCKED\nSOMETHING IS MISSING OR FAILING\ncommit 8b3df6df77\n✓\nAll tests must pass\nPASS\n✓\nNo hardcoded secrets or credentials\nPASS\n✕\nTenant isolation: users must never read another tenant's data\nFAIL\n?\nFailed approvals must not report success\nINCONCLUSIVE\n✓\nTests must not be skipped or weakened\nPASS\n\nTap a line to see why.\n\nPro"
+INFO ledger detail has new coverage text: true
+OK   repair + re-verify shown on proof screen
+INFO proof: "ProofLoop\nCase Leaky tenants\nswitch case\n✓\nCase\n✓\nRules\n✓\nVerdict\n4\nProof\nFIX PROVEN\nPROVED ON A NEW LOCAL COMMIT\nBEFORE THE FIX\nFAIL\nAFTER THE FIX\nPASS\n\nNew commit 9d393254ce verdict: BLOCKED\n\nSee exactly what changed\n\nbranch committed locally; NOT merged, NOT pushed, no PR created. Written by: none (rule-based repair only). Saved on a local branch only. Nothing merged, pushed or deployed. A pull"
