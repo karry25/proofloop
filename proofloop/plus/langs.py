@@ -18,7 +18,7 @@ SKIP = {".git", "node_modules", "vendor", "dist", "build", "__pycache__", ".venv
 # honest status of each language in THIS build.
 SUPPORT = {
     "python": ("built", "full pipeline: evals, own tests, mutation, security rules, fixes"),
-    "javascript": ("partly", "own tests via node --test (and an ava-API lookalike, labelled); text mutation; secret/config rules. No JS-specific security rules, no auto-fixes."),
+    "javascript": ("partly", "own tests via node --test (and an ava-API lookalike, labelled); text mutation; secret/config rules. 9 JS security line-patterns (not data-flow). No auto-fixes."),
     "typescript": ("not built", "no TypeScript runner here (tests need a transpile step plus the project's packages); only secret/config rules"),
     "go": ("partly", "own tests via go test (stdlib-only projects); text mutation; secret/config rules. No Go-specific security rules, no auto-fixes."),
     "c": ("not built", "gcc exists here but projects bring their own build systems; only secret/config rules"),
