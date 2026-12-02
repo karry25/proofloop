@@ -108,7 +108,10 @@ def analyze(src, data_dir, fix=True, mutation_cap=20, spec_md=None, rules_md=Non
     rec["reviewer"] = {"label": "HEURISTIC LOCAL REVIEWER (rule-based, not an LLM)", "total": len(_rv),
                        "findings": [{"file": f["file"], "line": f["line"], "issue": f["issue"], "chain": f["chain"][:140]} for f in _rv][:40]}
     from .guardscan import redact
-    return {"report": sign_report(key, rec), "loop": loop, "work": work, "mutation": mut, "plan": plan, "preview_diff": redact(preview["diff"])[:30000],
+    signed = sign_report(key, rec)
+    from .. import validator as _validator      # independent second checker: shares no code with the builder
+    validation = _validator.validate(signed, src, key)
+    return {"report": signed, "validation": validation, "loop": loop, "work": work, "mutation": mut, "plan": plan, "preview_diff": redact(preview["diff"])[:30000],
             "no_safe_fix": preview["skipped"]}
 
 

@@ -11,7 +11,9 @@ def child(mode, arg):
     import unittest, io
     sys.path.append("/work")          # appended, never prepended: repo files cannot shadow the stdlib
     if mode == "discover":
-        suite = unittest.defaultTestLoader.discover("tests", top_level_dir="/work")
+        # arg is "tests" (a tests/ directory) or "." (loose test*.py files at the project root / src layout)
+        start = "/work" if arg in (".", "") else "/work/" + arg
+        suite = unittest.defaultTestLoader.discover(start, pattern="test*.py", top_level_dir="/work")
     else:
         sys.path.insert(0, "/proofloop/repro")
         suite = unittest.defaultTestLoader.loadTestsFromName(arg)

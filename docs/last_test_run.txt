@@ -1,9 +1,24 @@
-..................internal error: RuntimeError
-.......................................................................................
-----------------------------------------------------------------------
-Ran 105 tests in 32.936s
-
-OK
-sandbox: AVAILABLE
-
-SUMMARY: ran=105 passed=105 FAILED=0 BLOCKED(sandbox unavailable)=0
+2026-12-02 22:04 UTC  (python 3.10.12)
+test_audit_hardening         ran=46  OK 21s
+test_bugcheck                ran=8   OK 3s
+test_evalgen                 ran=8   OK 12s
+test_fixloop                 ran=9   OK 20s
+test_guardadd                ran=5   OK 5s
+test_guardrails              ran=5   OK 4s
+test_loose_discovery         ran=3   OK 0s
+test_plus_cp16               ran=7   OK 4s
+test_plus_cp21               ran=1   OK 0s
+test_plus_cp9                ran=2   OK 2s
+test_plus_deps               ran=4   OK 6s
+test_plus_drills             ran=14  OK 17s
+test_plus_jsrules            ran=7   OK 0s
+test_plus_langs              ran=9   OK 7s
+test_plus_secfix             ran=2   OK 1s
+test_plus_service            ran=8   OK 20s
+test_plus_spec               ran=7   OK 7s
+test_proofloop               ran=30  OK 16s
+test_release_readiness       ran=29  OK 11s
+test_scorecard               ran=5   OK 10s
+test_upload                  ran=10  OK 2s
+test_validator               ran=3   OK 4s
+SUMMARY: modules=22 ran=222 passed=222 FAILED_MODULES=0 SKIPPED/BLOCKED=0 wall=60s

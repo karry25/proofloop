@@ -123,9 +123,22 @@ def _harness(work, mode, arg, extra_ro=None, expect_ran=None):
 
 
 def run_tests(work):
-    if not os.path.isdir(os.path.join(work, "tests")):
-        return {"status": "INCONCLUSIVE", "tests_run": 0, "reason": "no tests/ directory"}
-    return _harness(work, "discover", "tests")
+    """Finds the project's own tests: tests/ or test/ dir first, else loose test*.py / *_test.py files anywhere
+    (skipping hidden, venv and cache dirs). Nothing found -> INCONCLUSIVE (never PASS)."""
+    for d in ("tests", "test"):
+        if os.path.isdir(os.path.join(work, d)):
+            return _harness(work, "discover", d)
+    if any(True for _ in find_loose_tests(work)):
+        return _harness(work, "discover", ".")
+    return {"status": "INCONCLUSIVE", "tests_run": 0, "reason": "no test files found (tests/, test/, test*.py)"}
+
+
+def find_loose_tests(root):
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if d not in (".git", "__pycache__", "venv", ".venv", "node_modules", "site-packages") and not d.startswith(".")]
+        for f in fn:
+            if f.endswith(".py") and f.startswith("test"):
+                yield os.path.join(dp, f)
 
 
 def secret_scan(work):

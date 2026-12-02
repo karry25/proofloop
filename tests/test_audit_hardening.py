@@ -381,11 +381,14 @@ class TestHTTPHardening(unittest.TestCase):
         self.assertEqual(st, 200); self.assertIn("Secure", r.getheader("Set-Cookie")); self.assertIn("HttpOnly", r.getheader("Set-Cookie"))
 
     def test_internal_errors_leak_nothing(self):
-        with mock.patch.object(Service, "list_projects", side_effect=RuntimeError("secret-path /home/x token=abc")):
+        import io, contextlib
+        err = io.StringIO()     # the server logs "internal error: RuntimeError" on purpose; capture it so it is not mistaken for a real failure
+        with contextlib.redirect_stderr(err), mock.patch.object(Service, "list_projects", side_effect=RuntimeError("secret-path /home/x token=abc")):
             _, ck, r = self.raw("POST", "/api/register", json.dumps({"email": "e@x.io", "password": "longpassword1"}).encode())
             cookie = r.getheader("Set-Cookie").split(";")[0]
             st, data, _ = self.raw("GET", "/api/projects", headers={"Cookie": cookie})
         self.assertEqual(st, 500); self.assertNotIn(b"secret-path", data); self.assertNotIn(b"Traceback", data)
+        self.assertIn("internal error: RuntimeError", err.getvalue()); self.assertNotIn("secret-path", err.getvalue())
 
 
 if __name__ == "__main__":
